@@ -54,6 +54,6 @@ EXPECTED_ABI=$(sed -nE 's/^#define SK_NATIVE_ABI_VERSION ([0-9]+)U$/\1/p' \
 [[ "$EXPECTED_ABI" =~ ^[0-9]+$ ]] || { echo "cannot determine Search Kernel native ABI version" >&2; exit 1; }
 env -u LD_LIBRARY_PATH -u LD_PRELOAD -u SK_NATIVE_SDK \
     "$PYTHON_BIN" "$CONSUMER/tools/smoke-native-base-adapter.py" \
-    "$WORK/adapter/sdk/lib/libsearchkernel_vespa.so.2" "$EXPECTED_ABI"
+    "$WORK/adapter/sdk/lib/libsearchkernel_vespa.so.2" "$BASE/lib" "$EXPECTED_ABI"
 
 echo "native-base archive consumer verification: PASS ($ARCHIVE)"

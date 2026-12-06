@@ -15,6 +15,7 @@ import tempfile
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("adapter", type=pathlib.Path)
+    parser.add_argument("runtime_lib", type=pathlib.Path)
     parser.add_argument("expected_abi", type=int)
     args = parser.parse_args()
     adapter = args.adapter.resolve(strict=True)
@@ -36,8 +37,8 @@ def main() -> int:
                 compiler,
                 str(source),
                 str(adapter),
-                f"-Wl,-rpath-link,{adapter.parent}",
-                f"-Wl,-rpath,{adapter.parent}",
+                f"-Wl,-rpath-link,{adapter.parent}:{args.runtime_lib}",
+                f"-Wl,-rpath,{adapter.parent}:{args.runtime_lib}",
                 "-o",
                 str(executable),
             ],
