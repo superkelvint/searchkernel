@@ -122,6 +122,11 @@ fi
 # the dependency installation explicitly rather than feeding stale absolute
 # paths to the linker.
 RAW_INCLUDES=$(sed -n 's/^CXX_INCLUDES = //p' "$FLAGS_FILE")
+CONFIGURED_VESPA=$(printf '%s\n' "$RAW_INCLUDES" | sed -n 's#.*-I\([^ ]*\)/searchcore/src.*#\1#p')
+if [ -z "$CONFIGURED_VESPA" ]; then
+    echo "could not derive configured Vespa source root from CMake includes" >&2
+    exit 1
+fi
 CONFIGURED_DEPS=$(printf '%s\n' "$RAW_INCLUDES" |
     sed -n 's#.*-isystem \([^ ]*\)/include.*#\1#p')
 VESPA_WORKTREE_ROOT=
@@ -262,7 +267,7 @@ rm -f "$BUILD/searchkernel_vespa.o" \
     "$SDK/lib/libsearchkernel_vespa.so.2"
 
 INCLUDES=$(printf '%s\n' "$RAW_INCLUDES" | sed \
-    "s|/work/vespa|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g")
+    "s|$CONFIGURED_VESPA|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g")
 DEFINES=$(sed -n 's/^CXX_DEFINES = //p' "$FLAGS_FILE")
 CXX_FLAGS=$(sed -n 's/^CXX_FLAGS = //p' "$FLAGS_FILE")
 # The compiler used for the pinned Vespa artifacts is not required to be
@@ -286,7 +291,7 @@ $CXX $DEFINES $INCLUDES $CXX_FLAGS $EXTRA_CXX_FLAGS $FAILPOINT_DEFINES $COVERAGE
     -o "$BUILD/searchkernel_vespa.o"
 
 LINK_LINE=$(sed \
-    "s|/work/vespa|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/lib64|$DEPS_LIB_DIR|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g" \
+    "s|$CONFIGURED_VESPA|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/lib64|$DEPS_LIB_DIR|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g" \
     "$LINK_FILE")
 LINK_LINE=$(printf '%s\n' "$LINK_LINE" | sed \
     "s#CMakeFiles/searchcore_documentdb_test_app.dir/documentdb_test.cpp.o#$BUILD/searchkernel_vespa.o#; \
@@ -522,7 +527,7 @@ if [ "$BASE_ONLY" = 1 ]; then
     if [ -n "$CONFIGURED_DEPS" ]; then
         LINKER_ALIASES+=(--producer-root "$CONFIGURED_DEPS=$VESPA_DEPS")
     fi
-    LINKER_ALIASES+=(--producer-root "/work/vespa=$VESPA_ROOT")
+    LINKER_ALIASES+=(--producer-root "$CONFIGURED_VESPA=$VESPA_ROOT")
     LINKER_ALIASES+=(--source-root "vespa-build=$VESPA_ROOT")
     LINKER_ALIASES+=(--source-root "vespa-deps=$VESPA_DEPS")
     LINKER_ALIASES+=(--source-root "vespa-extra=$VESPA_EXTRA_LIB_DIR")
