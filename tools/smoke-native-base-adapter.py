@@ -36,6 +36,7 @@ def main() -> int:
                 compiler,
                 str(source),
                 str(adapter),
+                f"-Wl,-rpath-link,{adapter.parent}",
                 f"-Wl,-rpath,{adapter.parent}",
                 "-o",
                 str(executable),
