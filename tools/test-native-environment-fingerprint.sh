@@ -63,9 +63,9 @@ echo 'native fingerprint: full-package provenance still tracks adapter-only flag
 
 runtime_dir="$temporary/runtime"
 mkdir -p "$runtime_dir"
-printf 'llvm-runtime-a\n' >"$runtime_dir/libLLVM.so.21.1"
+printf 'llvm-runtime-a\n' >"$runtime_dir/libLLVM.so.22.1"
 runtime_a=$(fingerprint "$temporary/compiler-a" '' "$runtime_dir")
-printf 'llvm-runtime-b\n' >"$runtime_dir/libLLVM.so.21.1"
+printf 'llvm-runtime-b\n' >"$runtime_dir/libLLVM.so.22.1"
 runtime_b=$(fingerprint "$temporary/compiler-a" '' "$runtime_dir")
 [[ "$runtime_a" != "$runtime_b" ]]
 echo 'native fingerprint: selected runtime library content changes the fingerprint'

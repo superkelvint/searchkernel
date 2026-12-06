@@ -14,7 +14,7 @@ grep -q "Cargo does not build FlatBuffers itself" "$root/core/crates/searchkerne
 grep -q 'ENV CARGO_TARGET_DIR=target/devcontainer' "$root/.yolobox.Dockerfile"
 grep -q 'CARGO_TARGET_DIR: target/ci' "$root/.github/workflows/abi-surface.yml"
 grep -q 'git -C "\$ROOT" worktree list' "$root/core/native/vespa/build-sdk.sh"
-grep -q 'SDK_PACKAGE/lib/libLLVM.so.21.1' "$root/core/native/vespa/build-sdk.sh"
+grep -q 'LLVM_LINK_NAME=$VESPA_EXTRA_LLVM' "$root/core/native/vespa/build-sdk.sh"
 grep -q 'libffi.so.6 required by the bundled LLVM runtime' "$root/core/native/vespa/build-sdk.sh"
 grep -q 'copy-shared-library-into-sdk.sh' "$root/core/native/vespa/build-sdk.sh"
 grep -q 'refusing to publish native SDK containing shared-library symlinks' "$root/core/native/vespa/build-sdk.sh"

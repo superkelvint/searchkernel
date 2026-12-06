@@ -188,8 +188,24 @@ if ! find "$VESPA_LIBRARY_ROOT" -name 'libvespa*.so*' -print -quit 2>/dev/null |
     echo "run './dev native-sdk ensure' from a clone with the pinned Vespa prerequisite or provide VESPA_LIBRARY_ROOT" >&2
     exit 1
 fi
+LLVM_LINK_FLAG=$(grep -oE -- '-lLLVM-[0-9]+' "$LINK_FILE" | head -n 1 || true)
+if [ -z "$LLVM_LINK_FLAG" ]; then
+    echo "configured Vespa link command does not name an LLVM runtime" >&2
+    exit 1
+fi
+LLVM_LINK_NAME=${LLVM_LINK_FLAG#-l}
+LLVM_VERSION=${LLVM_LINK_NAME#LLVM-}
+find_llvm_runtime() {
+    local directory=$1 candidate
+    candidate=$directory/lib$LLVM_LINK_NAME.so
+    if [ -f "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+    fi
+    find "$directory" -maxdepth 1 -type f -name "libLLVM.so.$LLVM_VERSION*" -print -quit 2>/dev/null
+}
 has_llvm_runtime() {
-    [ -f "$1/libLLVM.so.21.1" ] || [ -f "$1/libLLVM-21.so" ]
+    [ -n "$(find_llvm_runtime "$1")" ]
 }
 if [ -z "${VESPA_EXTRA_LIB_DIR:-}" ]; then
     if [ "$ADAPTER_ONLY" = 1 ] && has_llvm_runtime "$BASE_SDK/lib"; then
@@ -206,14 +222,11 @@ if [ -z "${VESPA_EXTRA_LIB_DIR:-}" ]; then
         VESPA_EXTRA_LIB_DIR=$DEPS_LIB_DIR
     fi
 fi
-if [ -f "$VESPA_EXTRA_LIB_DIR/libLLVM.so.21.1" ]; then
-    VESPA_EXTRA_LLVM=$VESPA_EXTRA_LIB_DIR/libLLVM.so.21.1
-elif [ -f "$VESPA_EXTRA_LIB_DIR/libLLVM-21.so" ]; then
-    VESPA_EXTRA_LLVM=$VESPA_EXTRA_LIB_DIR/libLLVM-21.so
-else
-    echo "LLVM 21 runtime was not found for the Vespa SDK link" >&2
+VESPA_EXTRA_LLVM=$(find_llvm_runtime "$VESPA_EXTRA_LIB_DIR")
+if [ -z "$VESPA_EXTRA_LLVM" ]; then
+    echo "LLVM $LLVM_VERSION runtime was not found for the Vespa SDK link" >&2
     echo "looked in: $VESPA_EXTRA_LIB_DIR" >&2
-    echo "expected libLLVM-21.so or libLLVM.so.21.1" >&2
+    echo "expected lib$LLVM_LINK_NAME.so or libLLVM.so.$LLVM_VERSION.*" >&2
     exit 1
 fi
 EXTRA_LINK_FLAGS=${SK_NATIVE_EXTRA_LINK_FLAGS:-$EXTRA_CXX_FLAGS}
@@ -294,7 +307,7 @@ else
 fi
 LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed \
     "s|-Wl,-rpath,[^ ]*|-Wl,--disable-new-dtags,-rpath,'$ADAPTER_RPATH'|g")
-LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed "s#-lLLVM-21#$VESPA_EXTRA_LLVM#")
+LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed "s#$LLVM_LINK_FLAG#$VESPA_EXTRA_LLVM#")
 MAP_FILE=$ROOT/core/native/vespa/searchkernel_vespa.map
 if [ "$ENABLE_FAILPOINTS" = 1 ]; then
     MAP_FILE=$ROOT/core/native/vespa/searchkernel_vespa_test.map
@@ -504,7 +517,7 @@ fi
 if [ "$BASE_ONLY" = 1 ]; then
     LINKER_ALIASES=()
     if [ -f "$VESPA_EXTRA_LLVM" ]; then
-        LINKER_ALIASES+=(--linker-alias "LLVM-21=$VESPA_EXTRA_LLVM")
+        LINKER_ALIASES+=(--linker-alias "$LLVM_LINK_NAME=$VESPA_EXTRA_LLVM")
     fi
     if [ -n "$CONFIGURED_DEPS" ]; then
         LINKER_ALIASES+=(--producer-root "$CONFIGURED_DEPS=$VESPA_DEPS")
