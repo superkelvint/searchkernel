@@ -43,8 +43,8 @@ CHECKOUT_LINK=$CACHE_ROOT/checkouts/$PINNED_VESPA_COMMIT
 
 configured_marker() {
     local vespa_root=$1
-    [[ -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt" &&
-       -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make" ]]
+    [[ -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt" &&
+       -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make" ]]
 }
 
 has_vespa_libraries() {
@@ -229,7 +229,7 @@ PY
 build_configured_vespa_libraries() {
     local vespa_root=$1
     local jobs=1
-    local target=searchcore_embedded_crud_spike_app
+    local target=searchcore_documentdb_test_app
 
     [[ -f "$vespa_root/CMakeCache.txt" ]] || return 1
     command -v cmake >/dev/null 2>&1 || {

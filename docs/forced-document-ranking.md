@@ -1,7 +1,7 @@
 # Forced-document ranking at the pinned Vespa revision
 
 This is the feasibility disposition for [#1052](https://github.com/superkelvint/searchkernel/issues/1052).
-The authority is Vespa commit `2300ef0412bdb76f227ae3b497c8ca5e73c5da4e`,
+The authority is Vespa commit `22ae30b4130fb1f7e9954364e99dd92e0439296a`,
 recorded in `core/native/vespa/manifest.json`, and section 14 of the
 [W5 backend contract](../implementation-plan/W5%20%E2%80%94%20Query%20Diagnostics%20Backend%20Contract.md).
 
@@ -29,16 +29,16 @@ nor evidence that the expected document did not match.
 
 ## What the native evaluator needs
 
-[RankProgram::setup](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/fef/rank_program.cpp)
+[RankProgram::setup](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/fef/rank_program.cpp)
 constructs executors from a resolved blueprint graph, binds input/output values,
 and binds `MatchData`. It requires the query environment and feature overrides.
 Its seeds select which outputs to evaluate; first/second-phase programs and
 summary/dump programs are distinct programs, not interchangeable score sources.
-[FeatureExecutor::lazy_execute](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/fef/featureexecutor.h)
+[FeatureExecutor::lazy_execute](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/fef/featureexecutor.h)
 accepts a **local** document ID and caches execution for that ID. It does not
 retrieve a document, verify its membership, or obtain missing term matches.
 
-[MatchToolsFactory](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/match_tools.cpp)
+[MatchToolsFactory](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/match_tools.cpp)
 builds the query, extracts its terms, prepares query shared state, and creates
 the execution plan using the search and attribute contexts. Authoritative
 evaluation would need all of these under a compatible read lifetime:
@@ -60,18 +60,18 @@ these lifetimes or establish that context.
 
 ## Why extraction is not proof of forced-score validity
 
-[Matcher::getSummaryFeatures / getRankFeatures](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/matcher.cpp)
+[Matcher::getSummaryFeatures / getRankFeatures](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/matcher.cpp)
 can construct a `DocsumMatcher` from requested local IDs, using a cached search
 session or a newly built context.
-[DocsumMatcher](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/docsum_matcher.cpp)
+[DocsumMatcher](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/docsum_matcher.cpp)
 selects summary/dump programs; it delegates to
-[ExtractFeatures::get_feature_set](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/extract_features.cpp),
+[ExtractFeatures::get_feature_set](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/extract_features.cpp),
 which calls `search.unpack(docid)` before extracting the feature values.
-[SearchIterator::unpack](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/queryeval/searchiterator.h)
+[SearchIterator::unpack](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/queryeval/searchiterator.h)
 calls `doUnpack` only if `seek(docid)` matches. Passing a nonmatching ID to feature
 extraction therefore does not provide the requested document's lexical evidence.
 
-[Bm25Executor](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/features/bm25_feature.cpp)
+[Bm25Executor](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/features/bm25_feature.cpp)
 obtains term-field handles from the query environment, binds them to match data,
 and uses `has_ranking_data(doc_id)` before reading occurrences and field length.
 Missing data can yield zero, or degraded scoring when interleaved detail is
@@ -80,11 +80,11 @@ actually examined for an arbitrary document. Distinguish **observed absence of a
 term** from **no unpack for the requested document**. BM25's native fallback is
 not permission for Search Kernel to synthesize missing data.
 
-[MatchThread](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/match_thread.cpp)
+[MatchThread](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/match_thread.cpp)
 first ranks documents obtained from the iterator after unpacking. Second phase
 scores selected work through
-[DocumentScorer](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/document_scorer.cpp).
-[MatchLoopCommunicator](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchcore/src/vespa/searchcore/proton/matching/match_loop_communicator.cpp)
+[DocumentScorer](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/document_scorer.cpp).
+[MatchLoopCommunicator](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchcore/src/vespa/searchcore/proton/matching/match_loop_communicator.cpp)
 also supplies first-phase rank/max shared state. Executing a second-phase
 expression for an arbitrary ID cannot prove rerank admission, first-phase rank,
 or final score adjustment in the original run.
@@ -92,9 +92,9 @@ or final score adjustment in the original run.
 ## Partial feasibility and undefined cases
 
 The native implementations of
-[attribute](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/features/attributefeature.cpp),
-[query](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/features/queryfeature.cpp),
-and [constant](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/vespa/searchlib/features/constant_feature.cpp)
+[attribute](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/features/attributefeature.cpp),
+[query](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/features/queryfeature.cpp),
+and [constant](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/vespa/searchlib/features/constant_feature.cpp)
 features motivate the bounded possibilities below. These are feature-context
 conditions, not advertised backend capabilities.
 
@@ -128,10 +128,10 @@ be inferred from an independently evaluable attribute or constant.
 ## Evidence limits and verification requirements
 
 The pinned tests
-[RankProgramTest](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/tests/fef/rank_program/rank_program_test.cpp)
+[RankProgramTest](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/tests/fef/rank_program/rank_program_test.cpp)
 (`rank_program_can_calculate_scores_for_multiple_documents`, `const_features`,
 `non_const_features`) demonstrate evaluator mechanics. The
-[BM25 tests](https://github.com/vespa-engine/vespa/blob/2300ef0412bdb76f227ae3b497c8ca5e73c5da4e/searchlib/src/tests/features/bm25/bm25_test.cpp)
+[BM25 tests](https://github.com/vespa-engine/vespa/blob/22ae30b4130fb1f7e9954364e99dd92e0439296a/searchlib/src/tests/features/bm25/bm25_test.cpp)
 provide explicit testkit match data. Neither establishes an arbitrary-document
 operation through Search Kernel's embedded database. These are source evidence,
 not real-engine acceptance results for a new capability.

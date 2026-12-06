@@ -1,7 +1,7 @@
 # Vespa highlighting source trace
 
 This implementation was checked against pinned Vespa revision
-`2300ef0412bdb76f227ae3b497c8ca5e73c5da4e` (`v8.751.13-230-g2300ef0412b`).
+`22ae30b4130fb1f7e9954364e99dd92e0439296a`.
 
 The relevant upstream path is the ordinary document-summary dynamic-teaser
 path, not a Search Kernel text post-processor:

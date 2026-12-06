@@ -46,8 +46,8 @@ PY
 
 SDK_MANIFEST="$FULL_SDK/manifest.json"
 SDK_FINGERPRINT="$FULL_SDK/native-build-fingerprint-v2.txt"
-FLAGS_FILE="$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make"
-LINK_FILE="$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt"
+FLAGS_FILE="$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make"
+LINK_FILE="$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt"
 
 [[ -f "$SDK_MANIFEST" ]] || {
     echo "full SDK manifest is missing: $SDK_MANIFEST" >&2
@@ -145,12 +145,12 @@ h = hashlib.sha256()
 for relative, path in (
     (
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/link.txt",
+        "searchcore_documentdb_test_app.dir/link.txt",
         link_path,
     ),
     (
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make",
+        "searchcore_documentdb_test_app.dir/flags.make",
         flags_path,
     ),
 ):

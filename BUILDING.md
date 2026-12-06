@@ -629,7 +629,7 @@ does `./dev native-sdk ensure` use the configured `upstream/vespa` checkout
 or a compatible pre-split full SDK. A standalone provisioning checkout must have
 Git HEAD equal to the pinned Vespa checkout hash. If the configured checkout has
 the required CMake metadata but its `libvespa*.so*` outputs are absent, `ensure`
-builds the configured `searchcore_embedded_crud_spike_app` target once, then
+builds the configured `searchcore_documentdb_test_app` target once, then
 packages the resulting Vespa/runtime closure into the immutable base. `ensure`
 registers that checkout path once in the machine-global cache for compatible
 clones on the machine. A compatible pre-split full SDK is accepted when its
@@ -740,7 +740,7 @@ the host-selected generation advances.
 Only when the published artifact is unavailable may an already-configured pinned
 Vespa checkout be used as the explicit last-resort bootstrap; if its DSOs are
 absent, `ensure` may build the configured
-`searchcore_embedded_crud_spike_app` target once. A compatible pre-split full
+`searchcore_documentdb_test_app` target once. A compatible pre-split full
 SDK remains a faster local seed when available.
 
 A published SDK object is reused only after its bundled runtime dependency

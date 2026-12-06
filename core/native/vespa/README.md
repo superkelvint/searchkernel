@@ -52,6 +52,14 @@ configuration details, and native error translation belong.
   native environment that produced them. The Rust bindings reject a stale or
   incompatible SDK before the Rust linker sees it.
 
+`build-sdk.sh` derives include flags and link dependencies from the configured
+`searchcore_documentdb_test_app` CMake target. The adapter replaces that
+target's `documentdb_test.cpp` object with Search Kernel's `abi.cc` object while
+keeping Vespa's generated compile and link settings. If a Vespa pin renames or
+removes this target, update the SDK builder, base packager, resolver, and their
+fixtures together; both `flags.make` and `link.txt` are part of the native
+build provenance.
+
 ## Native adapter coverage
 
 Run `tools/coverage-native-adapter.sh` from the repository root. It builds an

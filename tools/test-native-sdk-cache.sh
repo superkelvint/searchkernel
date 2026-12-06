@@ -194,7 +194,7 @@ git -C "$repo" config user.name 'SDK Cache Test'
 git -C "$repo" add .
 git -C "$repo" commit -qm 'fixture'
 
-configured="$repo/upstream/vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir"
+configured="$repo/upstream/vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir"
 mkdir -p "$configured"
 printf 'link\n' >"$configured/link.txt"
 printf 'CXX_INCLUDES = \n' >"$configured/flags.make"
@@ -347,7 +347,7 @@ set -euo pipefail
 [[ "$1" == "--build" ]]
 vespa_root=$2
 [[ "$3" == "--target" ]]
-[[ "$4" == "searchcore_embedded_crud_spike_app" ]]
+[[ "$4" == "searchcore_documentdb_test_app" ]]
 [[ "$5" == "--parallel" ]]
 [[ "$6" =~ ^[0-9]+$ ]]
 cat >"$vespa_root/cache_fixture_vespa.c" <<'C'
@@ -367,7 +367,7 @@ if ! source_built=$(PATH="$fake_bin:$PATH" run_resolver "$repo" ensure source-bu
     cat "$fixture/source-build.err" >&2
     exit 1
 fi
-grep -q "building configured target 'searchcore_embedded_crud_spike_app' once" "$fixture/source-build.err"
+grep -q "building configured target 'searchcore_documentdb_test_app' once" "$fixture/source-build.err"
 [[ "$source_built" == *"/searchkernel/native-sdk-cache/source-build/x86_64-unknown-linux-gnu/objects/fixture-vespa-commit" ]]
 [[ -s "$source_built/lib/libvespalib.so" ]]
 [[ $(wc -l <"$repo/upstream/vespa/cmake-build-count") -eq 1 ]]

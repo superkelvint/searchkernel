@@ -248,7 +248,7 @@ def configured_deps_root(root: Path, vespa_root: Path) -> Path | None:
     flags = (
         vespa_root
         / "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make"
+        "searchcore_documentdb_test_app.dir/flags.make"
     )
     if flags.is_file():
         text = flags.read_text(encoding="utf-8", errors="replace")
@@ -284,9 +284,9 @@ def vespa_config_digest(vespa_root: Path) -> str:
     digest = hashlib.sha256()
     for relative in (
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/link.txt",
+        "searchcore_documentdb_test_app.dir/link.txt",
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make",
+        "searchcore_documentdb_test_app.dir/flags.make",
     ):
         path = vespa_root / relative
         digest.update(relative.encode())

@@ -50,7 +50,7 @@ The checkout at `upstream/vespa/` is read-only and must remain at pinned
 revision:
 
 ```text
-2300ef0412bdb76f227ae3b497c8ca5e73c5da4e
+22ae30b4130fb1f7e9954364e99dd92e0439296a
 ```
 
 Use that source and its tests as the authority for wrapped Vespa behavior; do

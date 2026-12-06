@@ -83,7 +83,7 @@ else
     }
 fi
 
-MARKER=$VESPA_INPUT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir
+MARKER=$VESPA_INPUT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir
 [[ -f "$MARKER/link.txt" && -f "$MARKER/flags.make" ]] || {
     echo "configured Vespa build is missing adapter link metadata: $MARKER" >&2
     exit 1

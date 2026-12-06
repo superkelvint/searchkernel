@@ -206,8 +206,8 @@ require_pinned_vespa() {
     target="${SK_NATIVE_TARGET:-$(rustc -vV | sed -n 's/^host: //p')}"
     [[ -n "$target" ]] ||
       fail_verification "could not determine native target for published Vespa provenance"
-    [[ -f "$vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt" &&
-       -f "$vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make" ]] ||
+    [[ -f "$vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt" &&
+       -f "$vespa/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make" ]] ||
       fail_verification "published Vespa toolchain is missing canonical adapter compile/link metadata: $vespa"
 
     if ! python3 - "$marker" "$build_env" "$target" "$expected" <<'PY'
