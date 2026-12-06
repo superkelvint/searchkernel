@@ -49,8 +49,10 @@ def main() -> int:
         if result.returncode != 0:
             raise SystemExit(f"could not link native adapter runtime smoke:\n{result.stderr.strip()}")
         env = os.environ.copy()
-        env.pop("LD_LIBRARY_PATH", None)
         env.pop("LD_PRELOAD", None)
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(
+            (str(adapter.parent), str(args.runtime_lib.resolve(strict=True)))
+        )
         run = subprocess.run(
             [str(executable)],
             env=env,
