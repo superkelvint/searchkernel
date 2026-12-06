@@ -181,17 +181,6 @@ def bundle(
                     else resolved_payload.name
                 )
                 continue
-            candidates = runtime_candidates(
-                needed,
-                [*resolved_search_dirs, root],
-                trusted_source_roots,
-            )
-            candidate_hashes = {sha256_file(candidate) for candidate in candidates}
-            if len(candidate_hashes) > 1:
-                die(
-                    f"conflicting producer candidates for {needed}: "
-                    + ", ".join(str(candidate) for candidate in candidates)
-                )
             source = resolutions.get(needed)
             if source is None:
                 die(
@@ -221,6 +210,23 @@ def bundle(
                 )
                 queue.append(source)
                 continue
+
+            # A dependency already present in the SDK is the loader's chosen
+            # runtime provider. Other files with the same soname in producer
+            # fallbacks (for example, an older system copy) cannot override it.
+            # Check for conflicting candidates only when we still need to copy
+            # a provider into the SDK.
+            candidates = runtime_candidates(
+                needed,
+                [*resolved_search_dirs, root],
+                trusted_source_roots,
+            )
+            candidate_hashes = {sha256_file(candidate) for candidate in candidates}
+            if len(candidate_hashes) > 1:
+                die(
+                    f"conflicting producer candidates for {needed}: "
+                    + ", ".join(str(candidate) for candidate in candidates)
+                )
 
             if not any(source.is_relative_to(source_root) for source_root in trusted_source_roots):
                 die(
