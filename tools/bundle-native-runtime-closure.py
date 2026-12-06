@@ -145,7 +145,7 @@ def bundle(
             resolutions = ldd_resolutions(
                 resolved_payload,
                 ldd,
-                [*resolved_search_dirs, root],
+                [root, *resolved_search_dirs],
                 trusted_source_roots,
             )
         except RuntimeError as exc:
@@ -218,7 +218,7 @@ def bundle(
             # a provider into the SDK.
             candidates = runtime_candidates(
                 needed,
-                [*resolved_search_dirs, root],
+                [root, *resolved_search_dirs],
                 trusted_source_roots,
             )
             candidate_hashes = {sha256_file(candidate) for candidate in candidates}
