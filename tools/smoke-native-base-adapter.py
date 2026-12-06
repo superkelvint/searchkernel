@@ -38,7 +38,7 @@ def main() -> int:
                 str(source),
                 str(adapter),
                 f"-Wl,-rpath-link,{adapter.parent}:{args.runtime_lib}",
-                f"-Wl,-rpath,{adapter.parent}:{args.runtime_lib}",
+                f"-Wl,--disable-new-dtags,-rpath,{adapter.parent}:{args.runtime_lib}",
                 "-o",
                 str(executable),
             ],
