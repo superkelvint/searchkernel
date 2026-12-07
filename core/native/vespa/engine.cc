@@ -480,7 +480,7 @@ public:
 using EmbeddedTransportOwner = TransportOwner<FNET_Transport>;
 
 class EmbeddedThreadingService final : public proton::ISharedThreadingService {
-    vespalib::ThreadExecutor &_shared;
+    std::shared_ptr<vespalib::ThreadExecutor> _shared;
     std::unique_ptr<vespalib::ISequencedTaskExecutor> _field_writer =
         vespalib::SequencedTaskExecutor::create([](vespalib::Runnable &worker) {
             worker.run();
@@ -491,8 +491,10 @@ class EmbeddedThreadingService final : public proton::ISharedThreadingService {
     storage::spi::dummy::DummyBucketExecutor _bucket_executor{2};
 
 public:
-    explicit EmbeddedThreadingService(vespalib::ThreadExecutor &shared) : _shared(shared) { _transport.start(); }
-    ThreadExecutor &shared() override { return _shared; }
+    explicit EmbeddedThreadingService(std::shared_ptr<vespalib::ThreadExecutor> shared)
+        : _shared(std::move(shared)) { _transport.start(); }
+    ThreadExecutor &shared() override { return *_shared; }
+    std::shared_ptr<vespalib::Executor> shared_raw() const noexcept override { return _shared; }
     vespalib::ISequencedTaskExecutor &field_writer() override { return *_field_writer; }
     vespalib::InvokeService &invokeService() override { return _invoke_service; }
     FNET_Transport &transport() override { return _transport.transport(); }
@@ -796,7 +798,7 @@ class EmbeddedEngine {
     const DocumentType *_doc_type;
     EmbeddedWireService _wire_service;
     EmbeddedDBOwner _db_owner;
-    vespalib::ThreadStackExecutor _summary_executor;
+    std::shared_ptr<vespalib::ThreadStackExecutor> _summary_executor;
     mutable EmptySummaryGenerator _empty_summary_generator;
     EmbeddedThreadingService _shared_service;
     HwInfo _hw_info;
@@ -2130,7 +2132,7 @@ class EmbeddedEngine {
         vespalib::Gate gate;
         std::exception_ptr failure;
         auto on_done = std::make_shared<vespalib::GateCallback>(gate);
-        _db->getWriteService().blocking_master_execute(
+        _db->getWriteService().blocking_main_execute(
             vespalib::makeLambdaTask(
                 [this, feed_view = std::move(feed_view), on_done, &failure]() mutable {
                     try {
@@ -3277,7 +3279,7 @@ public:
           _doc_type(_repo->getDocumentType(_document_type)),
           _wire_service(),
           _db_owner(),
-          _summary_executor(8),
+          _summary_executor(std::make_shared<vespalib::ThreadStackExecutor>(8)),
           _shared_service(_summary_executor),
           _hw_info(),
           _file_header_context(),
@@ -3345,7 +3347,7 @@ public:
         // document repo from that view, so install on Vespa's master executor
         // and retain the forwarding view for the DocumentDB's full lifetime.
         vespalib::Gate gate;
-        _db->getWriteService().blocking_master_execute(
+        _db->getWriteService().blocking_main_execute(
             vespalib::makeLambdaTask([this, &gate]() {
                 _db->getFeedHandler().setActiveFeedView(_hardening_feed_view.get());
                 gate.countDown();
@@ -3378,9 +3380,10 @@ public:
         auto file_distribution = std::make_shared<FiledistributorrpcConfig>();
         auto bucket_spaces = std::make_shared<BucketspacesConfig>();
         auto tune = std::make_shared<search::TuneFileDocumentDB>();
+        auto telemetry = std::make_shared<ai::vespa::telemetry::TelemetryConfig>();
         auto bootstrap = std::make_shared<proton::BootstrapConfig>(
             1, _document_types, _repo, proton_config, file_distribution,
-            bucket_spaces, tune, _hw_info);
+            bucket_spaces, telemetry, tune, _hw_info);
         config.forwardConfig(bootstrap);
         config.nextGeneration(_shared_service.transport(), 0ms);
 
@@ -3469,7 +3472,7 @@ public:
         _next_timestamp = std::max(replay_serial + 1, timestamp_floor);
 
         _handler = std::make_shared<PersistenceHandlerProxy>(_db);
-        _persistence.putHandler(_persistence.getWLock(), bucket_space(),
+        _persistence.putHandler(_persistence.get_unique_lock(), bucket_space(),
                                 DocTypeName(_document_type), _handler);
 #ifdef SK_ENABLE_HARDENING_FAILPOINTS
         {
@@ -3530,7 +3533,7 @@ public:
 #ifdef SK_ENABLE_HARDENING_FAILPOINTS
                 TimingProbe::Scope remove_handler_timing("close_remove_handler");
 #endif
-                _persistence.removeHandler(_persistence.getWLock(), bucket_space(),
+                _persistence.removeHandler(_persistence.get_unique_lock(), bucket_space(),
                                            DocTypeName(_document_type));
             }
             _handler.reset();
@@ -3580,7 +3583,7 @@ public:
             // noexcept destructor after a failed graceful close.
             std::unique_lock<std::shared_mutex> lifecycle_lock(_lifecycle_mutex);
             if (_handler) {
-                _persistence.removeHandler(_persistence.getWLock(), bucket_space(),
+                _persistence.removeHandler(_persistence.get_unique_lock(), bucket_space(),
                                            DocTypeName(_document_type));
             }
             _handler.reset();

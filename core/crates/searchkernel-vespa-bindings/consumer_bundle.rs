@@ -45,8 +45,8 @@ CHECKOUT_LINK=$CACHE_ROOT/checkouts/$PINNED_VESPA_COMMIT
 
 configured_marker() {
     local vespa_root=$1
-    [[ -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt" &&
-       -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make" ]]
+    [[ -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt" &&
+       -f "$vespa_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make" ]]
 }
 
 has_vespa_libraries() {
@@ -231,7 +231,7 @@ PY
 build_configured_vespa_libraries() {
     local vespa_root=$1
     local jobs=1
-    local target=searchcore_embedded_crud_spike_app
+    local target=searchcore_documentdb_test_app
 
     [[ -f "$vespa_root/CMakeCache.txt" ]] || return 1
     command -v cmake >/dev/null 2>&1 || {
@@ -1001,7 +1001,7 @@ find "$BASE/lib" -maxdepth 1 -type f -name 'libvespa*.so*' -print -quit | grep -
     echo "published Vespa base improperly contains Search Kernel adapter artifacts" >&2
     exit 1
 }
-CONFIGURED_DIR=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir
+CONFIGURED_DIR=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir
 [[ -f "$CONFIGURED_DIR/link.txt" && -f "$CONFIGURED_DIR/flags.make" ]] || {
     echo "published Vespa base is missing configured adapter compile/link metadata" >&2
     exit 1
@@ -1563,7 +1563,7 @@ def configured_deps_root(root: Path, vespa_root: Path) -> Path | None:
     flags = (
         vespa_root
         / "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make"
+        "searchcore_documentdb_test_app.dir/flags.make"
     )
     if flags.is_file():
         text = flags.read_text(encoding="utf-8", errors="replace")
@@ -1599,9 +1599,9 @@ def vespa_config_digest(vespa_root: Path) -> str:
     digest = hashlib.sha256()
     for relative in (
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/link.txt",
+        "searchcore_documentdb_test_app.dir/link.txt",
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make",
+        "searchcore_documentdb_test_app.dir/flags.make",
     ):
         path = vespa_root / relative
         digest.update(relative.encode())
@@ -2342,8 +2342,8 @@ if [ "$ENABLE_COVERAGE" = 1 ]; then
     OPTIMIZATION_FLAGS=-O0
 fi
 
-LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt
-FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make
+LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt
+FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make
 if [ ! -f "$LINK_FILE" ] || [ ! -f "$FLAGS_FILE" ]; then
     echo "missing configured Vespa build outputs" >&2
     exit 1
@@ -2509,8 +2509,8 @@ LINK_LINE=$(sed \
     "s|/work/vespa|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/lib64|$DEPS_LIB_DIR|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g" \
     "$LINK_FILE")
 LINK_LINE=$(printf '%s\n' "$LINK_LINE" | sed \
-    "s#CMakeFiles/searchcore_embedded_crud_spike_app.dir/embedded_crud_spike.cpp.o#$BUILD/searchkernel_vespa.o#; \
-     s#-o searchcore_embedded_crud_spike_app#-shared -Wl,-soname,'$ADAPTER_SONAME' -Wl,-rpath,$SDK/lib -o $SDK/lib/libsearchkernel_vespa.so.2#")
+    "s#CMakeFiles/searchcore_documentdb_test_app.dir/documentdb_test.cpp.o#$BUILD/searchkernel_vespa.o#; \
+     s#-o searchcore_documentdb_test_app#-shared -Wl,-soname,'$ADAPTER_SONAME' -Wl,-rpath,$SDK/lib -o $SDK/lib/libsearchkernel_vespa.so.2#")
 LINK_ARGS=${LINK_LINE#*c++   }
 LINK_ARGS=${LINK_ARGS#*c++ }
 # The harvested command targets an executable and requests a complete dynamic
@@ -2901,7 +2901,7 @@ echo "built SDK at $SDK_PACKAGE"
 "########),
     ("core/native/vespa/manifest.json", br########"{
   "native_abi_version": 17,
-  "vespa_commit": "2300ef0412bdb76f227ae3b497c8ca5e73c5da4e"
+  "vespa_commit": "22ae30b4130fb1f7e9954364e99dd92e0439296a"
 }
 "########),
     ("core/native/vespa/abi.cc", br########"#include "searchkernel_vespa_internal.h"

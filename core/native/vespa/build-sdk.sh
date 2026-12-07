@@ -109,8 +109,8 @@ if [ "$ENABLE_COVERAGE" = 1 ]; then
     OPTIMIZATION_FLAGS=-O0
 fi
 
-LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt
-FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make
+LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt
+FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make
 if [ ! -f "$LINK_FILE" ] || [ ! -f "$FLAGS_FILE" ]; then
     echo "missing configured Vespa build outputs" >&2
     exit 1
@@ -122,6 +122,11 @@ fi
 # the dependency installation explicitly rather than feeding stale absolute
 # paths to the linker.
 RAW_INCLUDES=$(sed -n 's/^CXX_INCLUDES = //p' "$FLAGS_FILE")
+CONFIGURED_VESPA=$(printf '%s\n' "$RAW_INCLUDES" | sed -n 's#.*-I\([^ ]*\)/searchcore/src.*#\1#p')
+if [ -z "$CONFIGURED_VESPA" ]; then
+    echo "could not derive configured Vespa source root from CMake includes" >&2
+    exit 1
+fi
 CONFIGURED_DEPS=$(printf '%s\n' "$RAW_INCLUDES" |
     sed -n 's#.*-isystem \([^ ]*\)/include.*#\1#p')
 VESPA_WORKTREE_ROOT=
@@ -188,8 +193,24 @@ if ! find "$VESPA_LIBRARY_ROOT" -name 'libvespa*.so*' -print -quit 2>/dev/null |
     echo "run './dev native-sdk ensure' from a clone with the pinned Vespa prerequisite or provide VESPA_LIBRARY_ROOT" >&2
     exit 1
 fi
+LLVM_LINK_FLAG=$(grep -oE -- '-lLLVM-[0-9]+' "$LINK_FILE" | head -n 1 || true)
+if [ -z "$LLVM_LINK_FLAG" ]; then
+    echo "configured Vespa link command does not name an LLVM runtime" >&2
+    exit 1
+fi
+LLVM_LINK_NAME=${LLVM_LINK_FLAG#-l}
+LLVM_VERSION=${LLVM_LINK_NAME#LLVM-}
+find_llvm_runtime() {
+    local directory=$1 candidate
+    candidate=$directory/lib$LLVM_LINK_NAME.so
+    if [ -f "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+    fi
+    find "$directory" -maxdepth 1 -type f -name "libLLVM.so.$LLVM_VERSION*" -print -quit 2>/dev/null
+}
 has_llvm_runtime() {
-    [ -f "$1/libLLVM.so.21.1" ] || [ -f "$1/libLLVM-21.so" ]
+    [ -n "$(find_llvm_runtime "$1")" ]
 }
 if [ -z "${VESPA_EXTRA_LIB_DIR:-}" ]; then
     if [ "$ADAPTER_ONLY" = 1 ] && has_llvm_runtime "$BASE_SDK/lib"; then
@@ -206,14 +227,11 @@ if [ -z "${VESPA_EXTRA_LIB_DIR:-}" ]; then
         VESPA_EXTRA_LIB_DIR=$DEPS_LIB_DIR
     fi
 fi
-if [ -f "$VESPA_EXTRA_LIB_DIR/libLLVM.so.21.1" ]; then
-    VESPA_EXTRA_LLVM=$VESPA_EXTRA_LIB_DIR/libLLVM.so.21.1
-elif [ -f "$VESPA_EXTRA_LIB_DIR/libLLVM-21.so" ]; then
-    VESPA_EXTRA_LLVM=$VESPA_EXTRA_LIB_DIR/libLLVM-21.so
-else
-    echo "LLVM 21 runtime was not found for the Vespa SDK link" >&2
+VESPA_EXTRA_LLVM=$(find_llvm_runtime "$VESPA_EXTRA_LIB_DIR")
+if [ -z "$VESPA_EXTRA_LLVM" ]; then
+    echo "LLVM $LLVM_VERSION runtime was not found for the Vespa SDK link" >&2
     echo "looked in: $VESPA_EXTRA_LIB_DIR" >&2
-    echo "expected libLLVM-21.so or libLLVM.so.21.1" >&2
+    echo "expected lib$LLVM_LINK_NAME.so or libLLVM.so.$LLVM_VERSION.*" >&2
     exit 1
 fi
 EXTRA_LINK_FLAGS=${SK_NATIVE_EXTRA_LINK_FLAGS:-$EXTRA_CXX_FLAGS}
@@ -249,7 +267,7 @@ rm -f "$BUILD/searchkernel_vespa.o" \
     "$SDK/lib/libsearchkernel_vespa.so.2"
 
 INCLUDES=$(printf '%s\n' "$RAW_INCLUDES" | sed \
-    "s|/work/vespa|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g")
+    "s|$CONFIGURED_VESPA|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g")
 DEFINES=$(sed -n 's/^CXX_DEFINES = //p' "$FLAGS_FILE")
 CXX_FLAGS=$(sed -n 's/^CXX_FLAGS = //p' "$FLAGS_FILE")
 # The compiler used for the pinned Vespa artifacts is not required to be
@@ -273,11 +291,11 @@ $CXX $DEFINES $INCLUDES $CXX_FLAGS $EXTRA_CXX_FLAGS $FAILPOINT_DEFINES $COVERAGE
     -o "$BUILD/searchkernel_vespa.o"
 
 LINK_LINE=$(sed \
-    "s|/work/vespa|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/lib64|$DEPS_LIB_DIR|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g" \
+    "s|$CONFIGURED_VESPA|$VESPA_ROOT|g; s|$CONFIGURED_DEPS/lib64|$DEPS_LIB_DIR|g; s|$CONFIGURED_DEPS/include|$DEPS_INCLUDE_DIR|g; s|$CONFIGURED_DEPS|$VESPA_DEPS|g" \
     "$LINK_FILE")
 LINK_LINE=$(printf '%s\n' "$LINK_LINE" | sed \
-    "s#CMakeFiles/searchcore_embedded_crud_spike_app.dir/embedded_crud_spike.cpp.o#$BUILD/searchkernel_vespa.o#; \
-     s#-o searchcore_embedded_crud_spike_app#-shared -Wl,-soname,'$ADAPTER_SONAME' -Wl,-rpath,$SDK/lib -o $SDK/lib/libsearchkernel_vespa.so.2#")
+    "s#CMakeFiles/searchcore_documentdb_test_app.dir/documentdb_test.cpp.o#$BUILD/searchkernel_vespa.o#; \
+     s#-o searchcore_documentdb_test_app#-shared -Wl,-soname,'$ADAPTER_SONAME' -Wl,-rpath,$SDK/lib -o $SDK/lib/libsearchkernel_vespa.so.2#")
 LINK_ARGS=${LINK_LINE#*c++   }
 LINK_ARGS=${LINK_ARGS#*c++ }
 # The harvested command targets an executable and requests a complete dynamic
@@ -294,7 +312,7 @@ else
 fi
 LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed \
     "s|-Wl,-rpath,[^ ]*|-Wl,--disable-new-dtags,-rpath,'$ADAPTER_RPATH'|g")
-LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed "s#-lLLVM-21#$VESPA_EXTRA_LLVM#")
+LINK_ARGS=$(printf '%s\n' "$LINK_ARGS" | sed "s#$LLVM_LINK_FLAG#$VESPA_EXTRA_LLVM#")
 MAP_FILE=$ROOT/core/native/vespa/searchkernel_vespa.map
 if [ "$ENABLE_FAILPOINTS" = 1 ]; then
     MAP_FILE=$ROOT/core/native/vespa/searchkernel_vespa_test.map
@@ -504,12 +522,12 @@ fi
 if [ "$BASE_ONLY" = 1 ]; then
     LINKER_ALIASES=()
     if [ -f "$VESPA_EXTRA_LLVM" ]; then
-        LINKER_ALIASES+=(--linker-alias "LLVM-21=$VESPA_EXTRA_LLVM")
+        LINKER_ALIASES+=(--linker-alias "$LLVM_LINK_NAME=$VESPA_EXTRA_LLVM")
     fi
     if [ -n "$CONFIGURED_DEPS" ]; then
         LINKER_ALIASES+=(--producer-root "$CONFIGURED_DEPS=$VESPA_DEPS")
     fi
-    LINKER_ALIASES+=(--producer-root "/work/vespa=$VESPA_ROOT")
+    LINKER_ALIASES+=(--producer-root "$CONFIGURED_VESPA=$VESPA_ROOT")
     LINKER_ALIASES+=(--source-root "vespa-build=$VESPA_ROOT")
     LINKER_ALIASES+=(--source-root "vespa-deps=$VESPA_DEPS")
     LINKER_ALIASES+=(--source-root "vespa-extra=$VESPA_EXTRA_LIB_DIR")

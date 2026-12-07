@@ -256,7 +256,7 @@ find "$BASE/lib" -maxdepth 1 -type f -name 'libvespa*.so*' -print -quit | grep -
     echo "published Vespa base improperly contains Search Kernel adapter artifacts" >&2
     exit 1
 }
-CONFIGURED_DIR=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir
+CONFIGURED_DIR=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir
 [[ -f "$CONFIGURED_DIR/link.txt" && -f "$CONFIGURED_DIR/flags.make" ]] || {
     echo "published Vespa base is missing configured adapter compile/link metadata" >&2
     exit 1

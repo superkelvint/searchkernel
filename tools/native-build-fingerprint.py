@@ -163,14 +163,24 @@ def runtime_bundle_identity(root: Path, vespa_root: Path) -> str:
                 )
     extra_candidates.append(root / "target/native-sdk-package/lib")
 
+    def llvm_runtime_files(directory: Path) -> list[Path]:
+        return sorted(
+            {
+                *directory.glob("libLLVM.so.*"),
+                *directory.glob("libLLVM-[0-9]*.so"),
+            },
+            key=lambda path: path.name,
+        )
+
     selected_extra = next(
-        (directory for directory in extra_candidates if (directory / "libLLVM.so.21.1").is_file()),
+        (directory for directory in extra_candidates if llvm_runtime_files(directory)),
         None,
     )
 
     selected: list[Path] = []
     if selected_extra is not None:
-        for name in ("libLLVM.so.21.1", "libxxhash.so"):
+        selected.extend(llvm_runtime_files(selected_extra))
+        for name in ("libxxhash.so",):
             path = selected_extra / name
             if path.is_file():
                 selected.append(path)
@@ -248,7 +258,7 @@ def configured_deps_root(root: Path, vespa_root: Path) -> Path | None:
     flags = (
         vespa_root
         / "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make"
+        "searchcore_documentdb_test_app.dir/flags.make"
     )
     if flags.is_file():
         text = flags.read_text(encoding="utf-8", errors="replace")
@@ -284,9 +294,9 @@ def vespa_config_digest(vespa_root: Path) -> str:
     digest = hashlib.sha256()
     for relative in (
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/link.txt",
+        "searchcore_documentdb_test_app.dir/link.txt",
         "searchcore/src/tests/proton/documentdb/CMakeFiles/"
-        "searchcore_embedded_crud_spike_app.dir/flags.make",
+        "searchcore_documentdb_test_app.dir/flags.make",
     ):
         path = vespa_root / relative
         digest.update(relative.encode())

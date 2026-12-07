@@ -7,7 +7,7 @@ cleanup() { rm -rf "$fixture"; }
 trap cleanup EXIT
 
 published="$fixture/toolchain/upstream/vespa"
-configured="$published/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir"
+configured="$published/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir"
 mkdir -p "$configured" "$fixture/toolchain/vespa-deps/include" "$fixture/sdk"
 printf 'link\n' >"$configured/link.txt"
 printf 'CXX_INCLUDES = -I/work/vespa\n' >"$configured/flags.make"

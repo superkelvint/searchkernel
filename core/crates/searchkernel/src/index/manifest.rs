@@ -21,7 +21,7 @@ pub(crate) const STORAGE_COMPATIBILITY_GENERATION: u32 = 1;
 #[cfg(feature = "native")]
 pub(crate) const RESOLVED_SCHEMA_SNAPSHOT_VERSION: u32 = 1;
 #[cfg(feature = "native")]
-pub(crate) const VESPA_REVISION: &str = "2300ef0412bdb76f227ae3b497c8ca5e73c5da4e";
+pub(crate) const VESPA_REVISION: &str = "22ae30b4130fb1f7e9954364e99dd92e0439296a";
 
 #[cfg(feature = "native")]
 #[derive(Debug, Clone)]

@@ -1,7 +1,7 @@
 # Phase 8 grouping compiler source trace
 
 The grouping compiler is pinned to Vespa revision
-`2300ef0412bdb76f227ae3b497c8ca5e73c5da4e` and follows:
+`22ae30b4130fb1f7e9954364e99dd92e0439296a` and follows:
 
 ```text
 upstream/vespa/container-search/src/main/java/com/yahoo/search/grouping/vespa/RequestBuilder.java

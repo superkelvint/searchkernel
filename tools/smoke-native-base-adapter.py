@@ -15,6 +15,7 @@ import tempfile
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("adapter", type=pathlib.Path)
+    parser.add_argument("runtime_lib", type=pathlib.Path)
     parser.add_argument("expected_abi", type=int)
     args = parser.parse_args()
     adapter = args.adapter.resolve(strict=True)
@@ -36,7 +37,8 @@ def main() -> int:
                 compiler,
                 str(source),
                 str(adapter),
-                f"-Wl,-rpath,{adapter.parent}",
+                f"-Wl,-rpath-link,{adapter.parent}:{args.runtime_lib}",
+                f"-Wl,--disable-new-dtags,-rpath,{adapter.parent}:{args.runtime_lib}",
                 "-o",
                 str(executable),
             ],
@@ -47,8 +49,10 @@ def main() -> int:
         if result.returncode != 0:
             raise SystemExit(f"could not link native adapter runtime smoke:\n{result.stderr.strip()}")
         env = os.environ.copy()
-        env.pop("LD_LIBRARY_PATH", None)
         env.pop("LD_PRELOAD", None)
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(
+            (str(adapter.parent), str(args.runtime_lib.resolve(strict=True)))
+        )
         run = subprocess.run(
             [str(executable)],
             env=env,

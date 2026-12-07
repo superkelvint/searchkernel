@@ -16,7 +16,7 @@ RUSTC_BIN=$(bash "$ROOT/tools/resolve-rust.sh" rustc)
 TARGET=${SK_NATIVE_TARGET:-$("$RUSTC_BIN" -vV | sed -n 's/^host: //p')}
 BUILD_ENV=${SEARCHKERNEL_BUILD_ENV:-host}
 
-[[ -d "$BASE/lib" && -d "$DEPS/include" && -f "$VESPA/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt" ]] || {
+[[ -d "$BASE/lib" && -d "$DEPS/include" && -f "$VESPA/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt" ]] || {
     echo "adapter inputs are incomplete: base=$BASE vespa=$VESPA deps=$DEPS" >&2
     exit 1
 }

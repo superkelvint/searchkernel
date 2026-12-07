@@ -83,7 +83,7 @@ else
     }
 fi
 
-MARKER=$VESPA_INPUT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir
+MARKER=$VESPA_INPUT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir
 [[ -f "$MARKER/link.txt" && -f "$MARKER/flags.make" ]] || {
     echo "configured Vespa build is missing adapter link metadata: $MARKER" >&2
     exit 1
@@ -185,7 +185,7 @@ EXPECTED_ABI=$(sed -nE 's/^#define SK_NATIVE_ABI_VERSION ([0-9]+)U$/\1/p' \
     "$ROOT/core/native/vespa/searchkernel_vespa.h")
 env -u LD_LIBRARY_PATH -u LD_PRELOAD \
     "$PYTHON_BIN" "$ROOT/tools/smoke-native-base-adapter.py" \
-    "$STAGED_ADAPTER/sdk/lib/libsearchkernel_vespa.so.2" "$EXPECTED_ABI"
+    "$STAGED_ADAPTER/sdk/lib/libsearchkernel_vespa.so.2" "$BUNDLE/base/lib" "$EXPECTED_ABI"
 
 ASSET="searchkernel-vespa-base-v${ARTIFACT_GENERATION}-${BUILD_ENV}-${TARGET}-${PINNED_VESPA_COMMIT}.tar.gz"
 ARCHIVE=$OUTPUT/$ASSET

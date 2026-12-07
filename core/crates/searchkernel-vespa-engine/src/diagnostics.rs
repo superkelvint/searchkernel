@@ -89,7 +89,7 @@ mod tests {
     use super::*;
     fn projection(nodes: serde_json::Value) -> Vec<u8> {
         // This is the Search Kernel ABI schema, independent of engine trace.
-        serde_json::to_vec(&serde_json::json!({"engine":"Vespa", "revision": "2300ef0412bdb76f227ae3b497c8ca5e73c5da4e",
+        serde_json::to_vec(&serde_json::json!({"engine":"Vespa", "revision": "22ae30b4130fb1f7e9954364e99dd92e0439296a",
             "native_abi":searchkernel_vespa_bindings::EXPECTED_ABI, "nodes":nodes})).unwrap()
     }
     #[test]

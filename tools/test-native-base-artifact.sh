@@ -50,7 +50,7 @@ git clone -q "$repo" "$clone"
 bundle_parent="$fixture/published"
 bundle="$bundle_parent/searchkernel-vespa-base"
 vespa_toolchain="$bundle/toolchain/upstream/vespa"
-configured="$vespa_toolchain/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir"
+configured="$vespa_toolchain/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir"
 mkdir -p "$bundle/base/lib" "$configured" "$bundle/toolchain/vespa-deps/include" "$bundle/toolchain/vespa-deps/lib64"
 cat >"$fixture/libvespa.c" <<'C'
 int searchkernel_published_fixture(void) { return 1; }
@@ -64,7 +64,7 @@ printf 'CXX_INCLUDES = -I/work/vespa -isystem /fixture-deps/include\n' >"$config
 static_dir="$vespa_toolchain/searchcore/src/vespa/searchcore/proton/server"
 mkdir -p "$static_dir"
 printf 'fixture-static\n' >"$static_dir/libsearchcore_server.a"
-printf 'c++ CMakeFiles/searchcore_embedded_crud_spike_app.dir/embedded_crud_spike.cpp.o ../../../vespa/searchcore/proton/server/libsearchcore_server.a -o searchcore_embedded_crud_spike_app\n' >"$configured/link.txt"
+printf 'c++ CMakeFiles/searchcore_documentdb_test_app.dir/documentdb_test.cpp.o ../../../vespa/searchcore/proton/server/libsearchcore_server.a -o searchcore_documentdb_test_app\n' >"$configured/link.txt"
 printf '#define FIXTURE_DEP 1\n' >"$bundle/toolchain/vespa-deps/include/fixture.h"
 "$python" "$source_root/tools/test-native-base-artifact-python/01_write_legacy_v2_manifest.py" \
     "$bundle/manifest.json" "$vespa_toolchain/.searchkernel-vespa-artifact.json"
@@ -211,7 +211,7 @@ warm=$(run_resolver path)
 resolved_root=$(run_resolver vespa-root)
 [[ "$resolved_root" == "$cache_home/searchkernel/native-sdk-cache/artifact-regression/x86_64-unknown-linux-gnu/toolchains/fixture-vespa-commit/upstream/vespa" ]]
 [[ -f "$resolved_root/.searchkernel-vespa-artifact.json" ]]
-[[ -f "$resolved_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make" ]]
+[[ -f "$resolved_root/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make" ]]
 [[ -f "$resolved_root/searchcore/src/vespa/searchcore/proton/server/libsearchcore_server.a" ]]
 
 # A newer published generation for the same Vespa pin must replace the shared

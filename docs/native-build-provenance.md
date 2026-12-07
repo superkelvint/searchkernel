@@ -99,7 +99,7 @@ adapter source, flags and compiled output are not part of this artifact.
 A standalone local fallback checkout is accepted only when its Git HEAD equals
 the pinned checkout hash and its tracked source is clean. If that checkout is
 already CMake-configured but has no `libvespa*.so*` outputs, `ensure` may build
-the configured `searchcore_embedded_crud_spike_app` target once.
+the configured `searchcore_documentdb_test_app` target once.
 
 Provisioning is serialized by a lock named for the checkout hash. Downloads and
 local builds stage privately, validate provenance/runtime closure, and publish

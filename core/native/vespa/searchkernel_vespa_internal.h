@@ -1,6 +1,7 @@
 #pragma once
 #include <set>
 #include <vespa/searchlib/query/query_stack_iterator.h>
+#include <vespa/config-telemetry.h>
 
 #include "searchkernel_vespa.h"
 #include "diagnostic_projection.h"

@@ -3804,7 +3804,7 @@ extern "C" int32_t sk_query_add_weak_and(
         }
         // Keep the legacy ABI field argument for compatibility. WeakAnd is a
         // boolean-like operator; its children carry their own field views.
-        query->builder.addWeakAnd(static_cast<int>(child_count), target_num_hits, "");
+        query->builder.addWeakAnd(static_cast<int>(child_count), target_num_hits);
     });
 }
 
@@ -4399,13 +4399,12 @@ extern "C" int32_t sk_query_add_attribute_exists(
             throw std::invalid_argument("unknown generated schema field: " + std::string(field));
         }
         if (metadata->type == "string") {
-            auto spec = std::make_unique<search::StringRangeSpec>();
+            search::StringRangeSpec spec;
             // Vespa's single-string attribute uses the empty string as its
             // undefined value. A strict lower bound excludes that sentinel
             // while retaining every actual non-empty keyword.
-            spec->left = "";
-            spec->left_closed = false;
-            spec->right_unbounded = true;
+            spec.left = "";
+            spec.left_closed = false;
             query->builder.add_string_range_term(
                 StringRange(std::move(spec)), field, query->allocate_term_id(), Weight(1));
         } else if (metadata->type == "boolean") {

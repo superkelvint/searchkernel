@@ -27,8 +27,8 @@ PY
 
 BASE=$(bash "$ROOT/tools/resolve-native-sdk.sh" path)
 VESPA_ROOT=$(bash "$ROOT/tools/resolve-native-sdk.sh" vespa-root)
-FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/flags.make
-LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_embedded_crud_spike_app.dir/link.txt
+FLAGS_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/flags.make
+LINK_FILE=$VESPA_ROOT/searchcore/src/tests/proton/documentdb/CMakeFiles/searchcore_documentdb_test_app.dir/link.txt
 [[ -f "$FLAGS_FILE" && -f "$LINK_FILE" ]] || { echo "configured Vespa metadata is missing" >&2; exit 1; }
 
 VESPA_MARKER="$VESPA_ROOT/.searchkernel-vespa-artifact.json"
